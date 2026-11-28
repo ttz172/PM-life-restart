@@ -12,7 +12,7 @@ export default class CyberTrajectory extends ui.view.CyberTheme.CyberTrajectoryU
             this.onNext();
         });
         this.btnSummary.on(Laya.Event.CLICK, this, this.onSummary);
-        this.btnCheat = Laya.View.createComp($_.findInView(ui.view.CyberTheme.TrajectoryUI.uiView, 'btnSummary'));
+        this.btnCheat = Laya.View.createComp($_.findInView(ui.view.CyberTheme.CyberTrajectoryUI.uiView, 'btnSummary'));
         this.btnCheat.label = '作弊 +999999';
         this.btnCheat.width = 200;
         this.btnCheat.height = 70;
