@@ -48,7 +48,7 @@ export default class Property extends ui.view.DefaultTheme.PropertyUI {
         }
         this.#propertyPoints = 0;
         this.#propertyAllocateLimit = [-Number.MAX_VALUE, Number.MAX_VALUE];
-        this.labLeftPropertyPoint.text = this.#propertyPoints;
+        this.labLeftPropertyPoint.text = '自由分配';
         this.#propertyAllocate = {
             [this.#types.CHR]: 0,
             [this.#types.INT]: 0,
@@ -59,7 +59,6 @@ export default class Property extends ui.view.DefaultTheme.PropertyUI {
     }
 
     next() {
-        const left = this.#propertyPoints - this.total;
         $ui.switchView(
             UI.pages.TRAJECTORY,
             {
