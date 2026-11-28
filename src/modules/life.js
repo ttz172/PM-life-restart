@@ -206,6 +206,10 @@ class Life {
         );
     }
 
+    talentAll() {
+        return this.#talent.all();
+    }
+
     talentRandom() {
         return this.#talent.talentRandom(
             this.lastExtendTalent,
