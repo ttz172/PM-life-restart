@@ -48,7 +48,7 @@ export default class CyberProperty extends ui.view.CyberTheme.CyberPropertyUI {
         }
         this.#propertyPoints = 0;
         this.#propertyAllocateLimit = [-Number.MAX_VALUE, Number.MAX_VALUE];
-        this.labLeftPropertyPoint.text = this.#propertyPoints;
+        this.labLeftPropertyPoint.text = '自由分配';
         this.#propertyAllocate = {
             [this.#types.CHR]: 0,
             [this.#types.INT]: 0,
@@ -59,7 +59,6 @@ export default class CyberProperty extends ui.view.CyberTheme.CyberPropertyUI {
     }
 
     next() {
-        const left = this.#propertyPoints - this.total;
         $ui.switchView(
             UI.pages.TRAJECTORY,
             {
@@ -99,41 +98,7 @@ export default class CyberProperty extends ui.view.CyberTheme.CyberPropertyUI {
         this.btnMoneyIncrease.disabled = this.btnMoneyIncrease.gray = false;
         this.btnMoneyReduce.disabled = this.btnMoneyReduce.gray = false;
 
-        if (this.total >= this.#propertyPoints) {
-            this.btnCharmIncrease.disabled = this.btnCharmIncrease.gray = true;
-            this.btnIntelligenceIncrease.disabled = this.btnIntelligenceIncrease.gray = true;
-            this.btnStrengthIncrease.disabled = this.btnStrengthIncrease.gray = true;
-            this.btnMoneyIncrease.disabled = this.btnMoneyIncrease.gray = true;
-        } else if (this.total <= 0) {
-            this.btnCharmReduce.disabled = this.btnCharmReduce.gray = true;
-            this.btnIntelligenceReduce.disabled = this.btnIntelligenceReduce.gray = true;
-            this.btnStrengthReduce.disabled = this.btnStrengthReduce.gray = true;
-            this.btnMoneyReduce.disabled = this.btnMoneyReduce.gray = true;
-        }
 
-        if (charm <= this.#propertyAllocateLimit[0]) {
-            this.btnCharmReduce.disabled = this.btnCharmReduce.gray = true;
-        } else if (charm >= this.#propertyAllocateLimit[1]) {
-            this.btnCharmIncrease.disabled = this.btnCharmIncrease.gray = true;
-        }
-
-        if (intelligence <= this.#propertyAllocateLimit[0]) {
-            this.btnIntelligenceReduce.disabled = this.btnIntelligenceReduce.gray = true;
-        } else if (intelligence >= this.#propertyAllocateLimit[1]) {
-            this.btnIntelligenceIncrease.disabled = this.btnIntelligenceIncrease.gray = true;
-        }
-
-        if (strength <= this.#propertyAllocateLimit[0]) {
-            this.btnStrengthReduce.disabled = this.btnStrengthReduce.gray = true;
-        } else if (strength >= this.#propertyAllocateLimit[1]) {
-            this.btnStrengthIncrease.disabled = this.btnStrengthIncrease.gray = true;
-        }
-
-        if (money <= this.#propertyAllocateLimit[0]) {
-            this.btnMoneyReduce.disabled = this.btnMoneyReduce.gray = true;
-        } else if (money >= this.#propertyAllocateLimit[1]) {
-            this.btnMoneyIncrease.disabled = this.btnMoneyIncrease.gray = true;
-        }
     }
 
     check(left, right, value) {
