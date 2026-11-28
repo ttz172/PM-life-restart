@@ -207,6 +207,14 @@ class Life {
         );
     }
 
+    cheat(value = 999999) {
+        const types = this.PropertyTypes;
+        for (const type of [types.CHR, types.INT, types.STR, types.MNY, types.SPR, types.LIF]) {
+            this.#property.set(type, Number(value));
+        }
+        return this.propertys;
+    }
+
     talentAll() {
         return this.#talent.all();
     }
