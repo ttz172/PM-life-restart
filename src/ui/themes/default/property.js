@@ -21,6 +21,35 @@ export default class Property extends ui.view.DefaultTheme.PropertyUI {
         this.inputIntelligence.on(Laya.Event.INPUT, this, this.onPropertyAllocateInput, [types.INT]);
         this.inputStrength.on(Laya.Event.INPUT, this, this.onPropertyAllocateInput, [types.STR]);
         this.inputMoney.on(Laya.Event.INPUT, this, this.onPropertyAllocateInput, [types.MNY]);
+        [this.inputCharm, this.inputIntelligence, this.inputStrength, this.inputMoney].forEach(input => input.maxChars = 0);
+        this.inputSpirit = new Laya.TextInput();
+        this.inputSpirit.type = 'number';
+        this.inputSpirit.maxChars = 0;
+        this.inputSpirit.width = 370;
+        this.inputSpirit.height = 110;
+        this.inputSpirit.fontSize = 80;
+        this.inputSpirit.font = 'SimHei';
+        this.inputSpirit.color = '#ffffff';
+        this.inputSpirit.align = 'center';
+        this.inputSpirit.skin = 'images/border/up@3x.png';
+        this.inputSpirit.text = '5';
+        this.inputSpirit.on(Laya.Event.INPUT, this, this.onPropertyAllocateInput, [types.SPR]);
+        const spiritRow = new Laya.Box();
+        spiritRow.width = 1000;
+        spiritRow.height = 130;
+        const spiritLabel = new Laya.Label();
+        spiritLabel.text = '精神力';
+        spiritLabel.fontSize = 50;
+        spiritLabel.font = 'SimHei';
+        spiritLabel.color = '#ffffff';
+        spiritLabel.x = 183;
+        spiritLabel.y = 35;
+        spiritRow.addChild(spiritLabel);
+        this.inputSpirit.x = 580;
+        this.inputSpirit.y = 10;
+        spiritRow.addChild(this.inputSpirit);
+        this.boxCharm.parent.addChild(spiritRow);
+        spiritRow.y = 4;
 
         const selectAll = ({currentTarget: item}) => { item.text=''; };
         this.inputCharm.on(Laya.Event.MOUSE_DOWN, this, selectAll);
@@ -54,6 +83,7 @@ export default class Property extends ui.view.DefaultTheme.PropertyUI {
             [this.#types.INT]: 0,
             [this.#types.STR]: 0,
             [this.#types.MNY]: 0,
+            [this.#types.SPR]: 5,
         }
         this.updateAllocate();
     }
@@ -86,6 +116,7 @@ export default class Property extends ui.view.DefaultTheme.PropertyUI {
         this.inputIntelligence.text = ''+intelligence;
         this.inputStrength.text = ''+strength;
         this.inputMoney.text = ''+money;
+        this.inputSpirit.text = ''+this.#propertyAllocate[this.#types.SPR];
 
         this.labLeftPropertyPoint.text = '自由分配';
 
