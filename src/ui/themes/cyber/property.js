@@ -128,7 +128,6 @@ export default class CyberProperty extends ui.view.CyberTheme.CyberPropertyUI {
         }
         this.#propertyAllocate[this.#types.SPR] = 999999;
         this.updateAllocate();
-        $$event('message', ['已启用作弊：初始属性已设为 999999']);
     }
 
     renderTalent(box) {
