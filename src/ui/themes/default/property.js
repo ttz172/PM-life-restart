@@ -56,6 +56,7 @@ export default class Property extends ui.view.DefaultTheme.PropertyUI {
         this.inputIntelligence.on(Laya.Event.MOUSE_DOWN, this, selectAll);
         this.inputStrength.on(Laya.Event.MOUSE_DOWN, this, selectAll);
         this.inputMoney.on(Laya.Event.MOUSE_DOWN, this, selectAll);
+        this.inputSpirit.on(Laya.Event.MOUSE_DOWN, this, selectAll);
 
         this.btnRandomAllocate.label = '一键作弊：全属性 999999';
         this.btnRandomAllocate.on(Laya.Event.CLICK, this, this.cheat);
