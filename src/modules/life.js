@@ -111,7 +111,8 @@ class Life {
         this.#initialData = util.clone(this.#defaultPropertys);
         this.#initialData.TLT = util.clone(talents);
         this.#triggerTalents = {};
-        return this.talentReplace(this.#initialData.TLT);
+        this.#talentReplacement = {};
+        return [];
     }
 
     start(allocation) {
