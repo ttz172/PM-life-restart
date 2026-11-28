@@ -12,6 +12,21 @@ export default class Trajectory extends ui.view.DefaultTheme.TrajectoryUI {
             this.onNext();
         });
         this.btnSummary.on(Laya.Event.CLICK, this, this.onSummary);
+        this.btnCheat = Laya.View.createComp($_.findInView(ui.view.DefaultTheme.TrajectoryUI.uiView, 'btnSummary'));
+        this.btnCheat.label = '作弊 +999999';
+        this.btnCheat.width = 200;
+        this.btnCheat.height = 70;
+        this.btnCheat.top = 20;
+        this.btnCheat.left = 20;
+        this.btnCheat.centerX = NaN;
+        this.btnCheat.bottom = NaN;
+        this.btnCheat.name = 'btnCheat';
+        this.addChild(this.btnCheat);
+        this.btnCheat.on(Laya.Event.CLICK, this, () => {
+            core.cheat(999999);
+            this.updateProperty();
+            $event('message', ['作弊已启用：当前属性与生命值已提升至 999999']);
+        });
 
         this.panelTrajectory.vScrollBar.elasticDistance = 150;
         this.scbSpeed.on(Laya.Event.CHANGE, this, () => this.speed = this.scbSpeed.value);

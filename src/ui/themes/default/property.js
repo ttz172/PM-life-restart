@@ -21,14 +21,45 @@ export default class Property extends ui.view.DefaultTheme.PropertyUI {
         this.inputIntelligence.on(Laya.Event.INPUT, this, this.onPropertyAllocateInput, [types.INT]);
         this.inputStrength.on(Laya.Event.INPUT, this, this.onPropertyAllocateInput, [types.STR]);
         this.inputMoney.on(Laya.Event.INPUT, this, this.onPropertyAllocateInput, [types.MNY]);
+        [this.inputCharm, this.inputIntelligence, this.inputStrength, this.inputMoney].forEach(input => input.maxChars = 0);
+        this.inputSpirit = new Laya.TextInput();
+        this.inputSpirit.type = 'number';
+        this.inputSpirit.maxChars = 0;
+        this.inputSpirit.width = 370;
+        this.inputSpirit.height = 110;
+        this.inputSpirit.fontSize = 80;
+        this.inputSpirit.font = 'SimHei';
+        this.inputSpirit.color = '#ffffff';
+        this.inputSpirit.align = 'center';
+        this.inputSpirit.skin = 'images/border/up@3x.png';
+        this.inputSpirit.text = '5';
+        this.inputSpirit.on(Laya.Event.INPUT, this, this.onPropertyAllocateInput, [types.SPR]);
+        const spiritRow = new Laya.Box();
+        spiritRow.width = 1000;
+        spiritRow.height = 130;
+        const spiritLabel = new Laya.Label();
+        spiritLabel.text = '精神力';
+        spiritLabel.fontSize = 50;
+        spiritLabel.font = 'SimHei';
+        spiritLabel.color = '#ffffff';
+        spiritLabel.x = 183;
+        spiritLabel.y = 35;
+        spiritRow.addChild(spiritLabel);
+        this.inputSpirit.x = 580;
+        this.inputSpirit.y = 10;
+        spiritRow.addChild(this.inputSpirit);
+        this.boxCharm.parent.addChild(spiritRow);
+        spiritRow.y = 4;
 
         const selectAll = ({currentTarget: item}) => { item.text=''; };
         this.inputCharm.on(Laya.Event.MOUSE_DOWN, this, selectAll);
         this.inputIntelligence.on(Laya.Event.MOUSE_DOWN, this, selectAll);
         this.inputStrength.on(Laya.Event.MOUSE_DOWN, this, selectAll);
         this.inputMoney.on(Laya.Event.MOUSE_DOWN, this, selectAll);
+        this.inputSpirit.on(Laya.Event.MOUSE_DOWN, this, selectAll);
 
-        this.btnRandomAllocate.on(Laya.Event.CLICK, this, this.random);
+        this.btnRandomAllocate.label = '一键作弊：全属性 999999';
+        this.btnRandomAllocate.on(Laya.Event.CLICK, this, this.cheat);
         this.btnNext.on(Laya.Event.CLICK, this, this.next);
 
         this.listSelectedTalents.renderHandler = Laya.Handler.create(this, this.renderTalent, null, false);
@@ -45,23 +76,20 @@ export default class Property extends ui.view.DefaultTheme.PropertyUI {
         if(replace.length > 0) {
             $$event('message', [replace.map(v => ['F_TalentReplace', v])]);
         }
-        this.#propertyPoints = core.getPropertyPoints();
-        this.#propertyAllocateLimit = core.propertyAllocateLimit;
-        this.labLeftPropertyPoint.text = this.#propertyPoints;
+        this.#propertyPoints = 0;
+        this.#propertyAllocateLimit = [-Number.MAX_VALUE, Number.MAX_VALUE];
+        this.labLeftPropertyPoint.text = '自由分配';
         this.#propertyAllocate = {
             [this.#types.CHR]: 0,
             [this.#types.INT]: 0,
             [this.#types.STR]: 0,
             [this.#types.MNY]: 0,
+            [this.#types.SPR]: 5,
         }
         this.updateAllocate();
     }
 
     next() {
-        const left = this.#propertyPoints - this.total;
-        if (left > 0) {
-            return $$event('message', ['F_PropertyPointLeft', left]);
-        }
         $ui.switchView(
             UI.pages.TRAJECTORY,
             {
@@ -89,8 +117,9 @@ export default class Property extends ui.view.DefaultTheme.PropertyUI {
         this.inputIntelligence.text = ''+intelligence;
         this.inputStrength.text = ''+strength;
         this.inputMoney.text = ''+money;
+        this.inputSpirit.text = ''+this.#propertyAllocate[this.#types.SPR];
 
-        this.labLeftPropertyPoint.text = this.#propertyPoints - this.total;
+        this.labLeftPropertyPoint.text = '自由分配';
 
         this.btnCharmIncrease.disabled = this.btnCharmIncrease.gray = false;
         this.btnCharmReduce.disabled = this.btnCharmReduce.gray = false;
@@ -108,69 +137,27 @@ export default class Property extends ui.view.DefaultTheme.PropertyUI {
         return true;
     }
 
-    random() {
-        let t = this.#propertyPoints;
-        const arr = new Array(4).fill(this.#propertyAllocateLimit[1]);
-
-        while (t > 0) {
-            const sub = Math.round(Math.random() * (Math.min(t, this.#propertyAllocateLimit[1]) - 1)) + 1;
-            while(true) {
-                const select = Math.floor(Math.random() * 4) % 4;
-                if(arr[select] - sub <0) continue;
-                arr[select] -= sub;
-                t -= sub;
-                break;
-            }
-        }
-        this.#propertyAllocate[this.#types.CHR] = this.#propertyAllocateLimit[1] - arr[0];
-        this.#propertyAllocate[this.#types.INT] = this.#propertyAllocateLimit[1] - arr[1];
-        this.#propertyAllocate[this.#types.STR] = this.#propertyAllocateLimit[1] - arr[2];
-        this.#propertyAllocate[this.#types.MNY] = this.#propertyAllocateLimit[1] - arr[3];
-
-        this.updateAllocate();
-    }
+    random() { this.cheat(); }
 
     onPropertyAllocate(type, value) {
-        if (!this.check(
-                this.#propertyAllocateLimit[0],
-                this.#propertyAllocateLimit[1],
-                this.#propertyAllocate[type] + value
-        )) {
-            return;
-        }
-        if (!this.check(
-            0,
-            this.#propertyPoints,
-            this.total + value
-        )) {
-            return;
-        }
-        this.#propertyAllocate[type] += value;
+        this.#propertyAllocate[type] += Number(value);
         this.updateAllocate();
     }
 
     onPropertyAllocateInput(type, inputItem) {
-        let value = parseInt(inputItem.text) || 0;
-        const total = this.total;
-        if (total + value < 0) {
-            value = this.#propertyAllocateLimit[0] * 4 - total;
-        } else if (total + value > this.#propertyPoints) {
-            value = this.#propertyPoints - total;
+        const value = Number(inputItem.text);
+        if (Number.isFinite(value)) {
+            this.#propertyAllocate[type] = value;
         }
+        this.updateAllocate();
+    }
 
-        if (value < this.#propertyAllocateLimit[0]) {
-            value = this.#propertyAllocateLimit[0];
-        } else if (value > this.#propertyAllocateLimit[1]) {
-            value = this.#propertyAllocateLimit[1];
+    cheat() {
+        for (const type of [this.#types.CHR, this.#types.INT, this.#types.STR, this.#types.MNY]) {
+            this.#propertyAllocate[type] = 999999;
         }
-
-
-        const alter = value - this.#propertyAllocate[type];
-        if (alter) {
-            this.onPropertyAllocate(type, alter);
-        } else {
-            this.updateAllocate();
-        }
+        this.#propertyAllocate[this.#types.SPR] = 999999;
+        this.updateAllocate();
     }
 
     renderTalent(box) {

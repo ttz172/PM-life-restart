@@ -31,14 +31,11 @@ export default class CyberTalent extends ui.view.CyberTheme.CyberTalentUI {
     onClickDrawCard() {
         this.pageDrawCard.visible = false;
         this.pageResult.visible = true;
-        this.listTalents.array = core.talentRandom();
+        this.listTalents.array = core.talentAll();
+        this.btnNext.label = 'UI_Next';
     }
 
     onClickNext() {
-        if(this.#selected.size < core.talentSelectLimit) {
-            return $$event('message', ['F_TalentSelectNotComplect', core.talentSelectLimit]);
-        }
-
         const talents = [...this.#selected].map(index => this.listTalents.array[index]);
         $ui.switchView(UI.pages.PROPERTY, { talents, enableExtend: true});
     }
@@ -109,25 +106,10 @@ export default class CyberTalent extends ui.view.CyberTheme.CyberTalentUI {
             if(this.#selected.has(index)) {
                 this.#selected.delete(index);
             } else {
-                if(this.#selected.size >= core.talentSelectLimit) {
-                    return $$event('message', ['F_TalentSelectLimit', core.talentSelectLimit]);
-                }
-                const exclusive = core.exclude(
-                    [...this.#selected].map(index => this.listTalents.array[index].id),
-                    this.listTalents.array[index].id
-                );
-                if(exclusive != null) {
-                    for(const {name, id} of this.listTalents.array)
-                        if(exclusive == id)
-                            return $$event('message', ['F_TalentConflict', name]);
-                    return;
-                }
                 this.#selected.add(index);
             }
 
-            this.btnNext.label = this.#selected.size === core.talentSelectLimit
-                ? 'UI_Next'
-                : 'UI_Talent_Select_Uncomplete';
+            this.btnNext.label = 'UI_Next';
             unselected.visible = !( selected.visible = this.#selected.has(index) );
         });
     }

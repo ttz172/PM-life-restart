@@ -144,6 +144,12 @@ class Talent {
             });
     }
 
+    all() {
+        return Object.values(this.#talents).map(({ id, grade, name, description }) => ({
+            id, grade, name, description,
+        }));
+    }
+
     random(count) {
         const talents = Object
             .keys(this.#talents)
